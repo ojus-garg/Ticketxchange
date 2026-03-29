@@ -28,7 +28,7 @@ export default function ChatPage() {
     loadConversations();
     // WebSocket
     if (user) {
-      const wsUrl = (process.env.REACT_APP_BACKEND_URL || '').replace('https://', 'wss://').replace('http://', 'ws://');
+      const wsUrl = window.location.origin.replace('https://', 'wss://').replace('http://', 'ws://');
       const ws = new WebSocket(`${wsUrl}/api/ws/chat/${user.id}`);
       ws.onmessage = (event) => {
         const data = JSON.parse(event.data);
