@@ -53,7 +53,25 @@ app.state.limiter = limiter
 
 @app.exception_handler(RateLimitExceeded)
 async def rate_limit_handler(request: Request, exc: RateLimitExceeded):
-    return JSONResponse(status_code=429, content={"detail": "Too many requests. Please try again later."})
+    return JSONResponse(
+        status_code=429,
+        content={"detail": "Too many requests. Please try again later."},
+        headers={
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Credentials": "true",
+        }
+    )
+
+@app.exception_handler(Exception)
+async def global_exception_handler(request: Request, exc: Exception):
+    return JSONResponse(
+        status_code=500,
+        content={"detail": "Internal server error"},
+        headers={
+            "Access-Control-Allow-Origin": "*",
+            "Access-Control-Allow-Credentials": "true",
+        }
+    )
 
 app.add_middleware(
     CORSMiddleware,
@@ -286,7 +304,6 @@ async def calculate_trust_score(user_id: str) -> dict:
 # ═══════════════════════════════════════════
 
 @app.post("/api/auth/send-otp")
-@limiter.limit("20/minute")
 async def send_otp(request: Request, body: PhoneRequest):
     phone = body.phone.strip()
     if not phone.startswith("+"):
@@ -306,7 +323,6 @@ async def send_otp(request: Request, body: PhoneRequest):
         return {"status": "pending", "demo": True, "message": "Demo mode: use 123456 as OTP", "twilio_error": str(e)}
 
 @app.post("/api/auth/verify-otp")
-@limiter.limit("20/minute")
 async def verify_otp(request: Request, body: VerifyOTPRequest):
     phone = body.phone.strip()
     if not phone.startswith("+"):
