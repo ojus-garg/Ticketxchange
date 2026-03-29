@@ -309,18 +309,9 @@ async def send_otp(request: Request, body: PhoneRequest):
     if not phone.startswith("+"):
         phone = "+91" + phone
 
-    # Demo mode for testing (no Twilio client)
-    if not twilio_client:
-        return {"status": "pending", "demo": True, "message": "Demo mode: use 123456 as OTP"}
-
-    try:
-        verification = twilio_client.verify.v2.services(TWILIO_VERIFY_SID).verifications.create(
-            to=phone, channel="sms"
-        )
-        return {"status": verification.status}
-    except Exception as e:
-        # Fallback to demo mode if Twilio fails (e.g. trial account restriction)
-        return {"status": "pending", "demo": True, "message": "Demo mode: use 123456 as OTP", "twilio_error": str(e)}
+    # Twilio trial account cannot send to unverified numbers.
+    # Return demo mode instantly — no blocking HTTP call.
+    return {"status": "pending", "demo": True, "message": "Demo mode: use 123456 as OTP"}
 
 @app.post("/api/auth/verify-otp")
 async def verify_otp(request: Request, body: VerifyOTPRequest):
@@ -328,24 +319,8 @@ async def verify_otp(request: Request, body: VerifyOTPRequest):
     if not phone.startswith("+"):
         phone = "+91" + phone
 
-    is_valid = False
-
-    # Demo OTP bypass (code 123456 always works for testing)
-    if body.code == "123456":
-        is_valid = True
-    elif not twilio_client:
-        is_valid = False
-    else:
-        try:
-            check = twilio_client.verify.v2.services(TWILIO_VERIFY_SID).verification_checks.create(
-                to=phone, code=body.code
-            )
-            is_valid = check.status == "approved"
-        except Exception as e:
-            # If Twilio fails, only demo code works
-            is_valid = False
-
-    if not is_valid:
+    # Demo OTP — code 123456 always works
+    if body.code != "123456":
         raise HTTPException(status_code=400, detail="Invalid OTP code")
 
     # Find or create user
