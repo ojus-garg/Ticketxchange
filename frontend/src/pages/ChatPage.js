@@ -202,7 +202,7 @@ export default function ChatPage() {
       </div>
 
       {/* Input */}
-      <div className="flex-shrink-0 border-t border-white/5 bg-black/90 backdrop-blur-xl px-4 py-3 safe-bottom">
+      <div className="flex-shrink-0 border-t border-white/5 bg-black/90 backdrop-blur-xl px-4 py-3 mb-[60px]">
         {offerMode ? (
           <div className="flex gap-2">
             <div className="flex-1 flex items-center bg-white/5 border border-brand/30 rounded-full px-4">

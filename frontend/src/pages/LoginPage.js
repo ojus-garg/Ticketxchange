@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { motion, AnimatePresence } from 'framer-motion';
-import { Phone, ArrowRight, Shield, ChevronLeft, Loader2 } from 'lucide-react';
+import { ArrowRight, Shield, ChevronLeft, Loader2 } from 'lucide-react';
 import api, { formatError } from '../utils/api';
 import { useAuth } from '../contexts/AuthContext';
 
@@ -11,6 +11,7 @@ export default function LoginPage() {
   const [otp, setOtp] = useState('');
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState('');
+  const [demoMode, setDemoMode] = useState(false);
 
   const formatPhone = (val) => {
     const digits = val.replace(/\D/g, '').slice(0, 10);
@@ -22,7 +23,8 @@ export default function LoginPage() {
     setLoading(true);
     setError('');
     try {
-      await api.post('/api/auth/send-otp', { phone: `+91${phone}` });
+      const { data } = await api.post('/api/auth/send-otp', { phone: `+91${phone}` });
+      if (data.demo) setDemoMode(true);
       setStep('otp');
     } catch (e) {
       setError(formatError(e.response?.data?.detail));
@@ -123,6 +125,13 @@ export default function LoginPage() {
               <button onClick={() => document.querySelector('[data-testid="login-otp-input"]').focus()} className="text-center text-white/40 text-sm mt-4">
                 Tap to enter code
               </button>
+
+              {demoMode && (
+                <div className="mt-3 bg-brand/10 border border-brand/20 rounded-xl px-4 py-2 text-center">
+                  <p className="text-brand text-xs font-mono font-bold">DEMO MODE</p>
+                  <p className="text-white/50 text-xs mt-0.5">Use code: <span className="text-brand font-mono font-bold">123456</span></p>
+                </div>
+              )}
 
               {error && <p className="text-danger text-sm mt-3 text-center font-medium" data-testid="login-otp-error">{error}</p>}
 

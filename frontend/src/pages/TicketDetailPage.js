@@ -217,7 +217,7 @@ export default function TicketDetailPage() {
 
       {/* Fixed bottom actions */}
       {!isOwner && (
-        <div className="fixed bottom-0 left-0 right-0 bg-black/90 backdrop-blur-xl border-t border-white/10 px-4 py-3 safe-bottom z-40" data-testid="ticket-actions">
+        <div className="fixed bottom-[60px] left-0 right-0 bg-black/90 backdrop-blur-xl border-t border-white/10 px-4 py-3 z-40" data-testid="ticket-actions">
           <div className="flex gap-2">
             {isAuction ? (
               <>
