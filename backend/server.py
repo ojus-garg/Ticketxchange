@@ -41,7 +41,14 @@ ADMIN_PHONE = os.environ.get("ADMIN_PHONE", "+919999999999")
 
 # ─── App Init ───
 app = FastAPI(title="TicketxChange API", version="1.0.0")
-limiter = Limiter(key_func=get_remote_address)
+
+def get_real_client_ip(request: Request) -> str:
+    forwarded = request.headers.get("x-forwarded-for", "")
+    if forwarded:
+        return forwarded.split(",")[0].strip()
+    return request.client.host if request.client else "unknown"
+
+limiter = Limiter(key_func=get_real_client_ip)
 app.state.limiter = limiter
 
 @app.exception_handler(RateLimitExceeded)
@@ -279,7 +286,7 @@ async def calculate_trust_score(user_id: str) -> dict:
 # ═══════════════════════════════════════════
 
 @app.post("/api/auth/send-otp")
-@limiter.limit("5/minute")
+@limiter.limit("20/minute")
 async def send_otp(request: Request, body: PhoneRequest):
     phone = body.phone.strip()
     if not phone.startswith("+"):
@@ -299,7 +306,7 @@ async def send_otp(request: Request, body: PhoneRequest):
         return {"status": "pending", "demo": True, "message": "Demo mode: use 123456 as OTP", "twilio_error": str(e)}
 
 @app.post("/api/auth/verify-otp")
-@limiter.limit("10/minute")
+@limiter.limit("20/minute")
 async def verify_otp(request: Request, body: VerifyOTPRequest):
     phone = body.phone.strip()
     if not phone.startswith("+"):

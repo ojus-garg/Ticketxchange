@@ -27,7 +27,8 @@ export default function LoginPage() {
       if (data.demo) setDemoMode(true);
       setStep('otp');
     } catch (e) {
-      setError(formatError(e.response?.data?.detail));
+      const msg = e.response?.data?.detail;
+      setError(msg ? formatError(msg) : (e.message || 'Network error. Please check your connection and try again.'));
     } finally {
       setLoading(false);
     }
@@ -41,7 +42,8 @@ export default function LoginPage() {
       const { data } = await api.post('/api/auth/verify-otp', { phone: `+91${phone}`, code: otp });
       login(data.user, data.token);
     } catch (e) {
-      setError(formatError(e.response?.data?.detail));
+      const msg = e.response?.data?.detail;
+      setError(msg ? formatError(msg) : (e.message || 'Verification failed. Please try again.'));
     } finally {
       setLoading(false);
     }
